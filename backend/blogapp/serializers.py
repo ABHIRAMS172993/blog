@@ -6,20 +6,31 @@ from rest_framework import serializers
 class BlogSerializer(serializers.ModelSerializer):
     class Meta:
         model = BlogModel
-        fields = '__all__'
+        fields = "__all__"
 
 
 class RegisterSerializer(serializers.ModelSerializer):
+    confirm_password = serializers.CharField(write_only=True)
+
     class Meta:
         model = User
-        fields = ['username','email','password']
+        fields = ["username", "email", "password", "confirm_password"]
         extra_kwargs = {
-            'password':{'write_only':True}
+            "password": {"write_only": True}
         }
 
-    def create(self,validated_data):
+    def validate(self, attrs):
+        if attrs["password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError(
+                {"confirm_password": "Passwords do not match."}
+            )
+        return attrs
+
+    def create(self, validated_data):
+        # Don't save confirm password
+        validated_data.pop("confirm_password")
         return User.objects.create_user(**validated_data)
-        
+
 
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
