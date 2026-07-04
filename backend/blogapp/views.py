@@ -2,8 +2,9 @@ from django.shortcuts import render,redirect
 from rest_framework.response import Response
 from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated,AllowAny
+from rest_framework_simplejwt.tokens import RefreshToken
 from .models import BlogModel
-from .serializers import BlogSerializer,RegisterSerializer,LoginSerializer
+from .serializers import BlogSerializer,RegisterSerializer,LoginSerializer,LogoutSerializer
 from rest_framework import status
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
@@ -12,6 +13,7 @@ from django.contrib.auth import authenticate
 
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
 def view_blog(request):
     blogs = BlogModel.objects.all()
     serializer = BlogSerializer(blogs,many = True)
@@ -62,20 +64,56 @@ def register_login(request):
         return Response(serializer.data,status=status.HTTP_201_CREATED)
     return Response(serializer.errors,status = status.HTTP_400_BAD_REQUEST)
     
+from rest_framework_simplejwt.tokens import RefreshToken
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def user_login(request):
-    serializer = LoginSerializer(data = request.data)
-    if serializer.is_valid():
-        username = serializer.validated_data['username']
-        password = serializer.validated_data['password']
+    serializer = LoginSerializer(data=request.data)
 
-        user = authenticate(username = username,password = password)
-        if user is not None:
-            return Response({"message":"you are logged in"},status=status.HTTP_200_OK)
+    if serializer.is_valid():
+        username = serializer.validated_data["username"]
+        password = serializer.validated_data["password"]
+
+        user = authenticate(username=username, password=password)
+
+        if user:
+            refresh = RefreshToken.for_user(user)
+
+            return Response({
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "message": "Login successful"
+            })
+
+    return Response(
+        {"error": "Invalid credentials"},
+        status=status.HTTP_401_UNAUTHORIZED
+    )
         
-        
-    return Response({"error":"Your username and password is incorrect"},status = status.HTTP_401_UNAUTHORIZED)
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def user_logout(request):
+    serializer = LogoutSerializer(data=request.data)
+
+    if serializer.is_valid():
+        refresh_token = serializer.validated_data["refresh"]
+
+        try:
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response(
+                {"message": "Logged out successfully"},
+                status=status.HTTP_200_OK
+            )
+        except Exception:
+            return Response(
+                {"error": "Invalid refresh token"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         
 def view_blog_user():
     pass

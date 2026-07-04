@@ -1,4 +1,6 @@
 from .views import create_blog,view_blog,edit_blog,delete_blog,user_login,register_login,view_blog_user
+from rest_framework_simplejwt import views as jwt_views
+from rest_framework_simplejwt.views import TokenObtainPairView,TokenRefreshView
 from django.urls import path
 urlpatterns = [
    path('',view_blog),
@@ -6,5 +8,8 @@ urlpatterns = [
    path('edit/<int:id>/',edit_blog),
    path('delete/<int:id>/',delete_blog),
    path('register/',register_login),
-   path('login/',user_login)
+   path('login/',user_login),
+   path("api/token/", TokenObtainPairView.as_view()),
+    path("api/token/refresh/", TokenRefreshView.as_view()),
+
 ]

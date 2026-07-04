@@ -7,15 +7,19 @@ const Content = () => {
   const [selectedPost, setSelectedPost] = useState(null);
 
   useEffect(() => {
-    axios
-      .get(import.meta.env.VITE_API_URL)
-      // .get("http://127.0.0.1:8000/")
-      .then((res) => {
-        setStoreData(res.data);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+
+    const token = localStorage.getItem("access");
+    axios.get("http://127.0.0.1:8000/", {
+    headers: {
+        Authorization: `Bearer ${token}`
+    }
+})
+.then(res => {
+    setStoreData(res.data);
+})
+.catch(err => {
+    console.log(err);
+});
   }, []);
 
   return (

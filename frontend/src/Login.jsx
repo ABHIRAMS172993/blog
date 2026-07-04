@@ -14,11 +14,15 @@ const Login = () => {
 
     try{
       const response = await axios.post(
-        "http://127.0.0.1:8000/login/",
-        formData
-      );
-      console.log("Success:", response.data);
-      alert("Login Successful")
+    "http://127.0.0.1:8000/login/",
+    formData
+);
+
+localStorage.setItem("access", response.data.access);
+localStorage.setItem("refresh", response.data.refresh);
+
+console.log(response.data);
+alert("Login Successful");
 
       setFormData({
       username: "",
