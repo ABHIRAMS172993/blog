@@ -1,6 +1,7 @@
 import React,{useState} from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import Alert from '@mui/material/Alert';
 
 
 const Register = () => {
@@ -37,7 +38,11 @@ const handleSubmit = async (event) => {
 
 
   return (
-    <div className="min-h-screen bg-black flex justify-center items-center px-6">
+    <div className="min-h-screen bg-black flex justify-center items-center px-6 "
+     style={{
+    backgroundImage:
+      'url("https://transparenttextures.com/patterns/black-thread-light.png")',
+  }}>
      
      
       <div className="flex w-[1100px] h-[650px] rounded-[32px] overflow-hidden shadow-2xl border border-white/10">

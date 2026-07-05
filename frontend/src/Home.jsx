@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import Button from "@mui/material/Button";
 
 import "./App.css";
 import Header from "./Header";
@@ -9,11 +10,15 @@ function Home() {
   
 
   return (
-    <>
+    <div className="">
     <Header />
     <Content />
-    <button className="btn bg-blue-800 text-shadow-white p-4 border -2 text-white m-4 cursor-pointer">Create a blog</button>
-      </>
+    <Button 
+    className="m-4"
+    variant="outlined"
+    sx={{ m: 4 }}
+    >Create a blog</Button>
+    </div>
   );
 }
 

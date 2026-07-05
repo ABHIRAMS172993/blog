@@ -20,7 +20,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-fakj=l$d^c4p9%g-e2prp^b!5ooaic(zbnw1!h#6ugage#4_2j'
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -36,6 +41,7 @@ ALLOWED_HOSTS = [
 INSTALLED_APPS = [
     'blogapp',
     'rest_framework',
+    "rest_framework_simplejwt.token_blacklist",
     'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',

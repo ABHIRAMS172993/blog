@@ -47,6 +47,7 @@ const Content = () => {
             <button
               onClick={() => setSelectedPost(item)}
               className="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md transition"
+
             >
               View More
             </button>

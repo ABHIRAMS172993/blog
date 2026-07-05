@@ -14,14 +14,14 @@ from django.contrib.auth import authenticate
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
-def view_blog(request):
+def view_blog():
     blogs = BlogModel.objects.all()
     serializer = BlogSerializer(blogs,many = True)
     return Response(serializer.data)
 
 
 @api_view(['POST'])
-# @permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated])
 def create_blog(request):
     serializer = BlogSerializer(data=request.data)
     if serializer.is_valid():
@@ -103,13 +103,17 @@ def user_logout(request):
         try:
             token = RefreshToken(refresh_token)
             token.blacklist()
+
             return Response(
                 {"message": "Logged out successfully"},
                 status=status.HTTP_200_OK
             )
-        except Exception:
+
+        except Exception as e:
+            print(e)  # This will appear in the Django terminal
+
             return Response(
-                {"error": "Invalid refresh token"},
+                {"error": str(e)},
                 status=status.HTTP_400_BAD_REQUEST
             )
 

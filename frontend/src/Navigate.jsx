@@ -4,6 +4,7 @@ import App from './App'
 import Register from './Register'
 import Home from './Home'
 import Login from './Login'
+import Contact from './Contact'
 const Navigate = () => {
 
   return (
@@ -12,6 +13,7 @@ const Navigate = () => {
         <Route path = '/' element = {<Home />}/>
         <Route path = '/register' element = {<Register />}/>
         <Route path = '/login' element = {<Login />}/>
+        <Route path = '/contact' element = {<Contact />} />
     </Routes>
 
   )
