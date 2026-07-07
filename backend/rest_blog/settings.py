@@ -129,6 +129,15 @@ REST_FRAMEWORK = {
     ),
 }
 
+
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+
+
 from datetime import timedelta
 
 SIMPLE_JWT = {
@@ -161,3 +170,5 @@ STATIC_URL = 'static/'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+

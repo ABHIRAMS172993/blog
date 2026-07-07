@@ -8,6 +8,15 @@ from .serializers import BlogSerializer,RegisterSerializer,LoginSerializer,Logou
 from rest_framework import status
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
+from google.oauth2 import id_token
+from google.auth.transport import requests
+from rest_framework.response import Response
+from rest_framework import status
+
+from django.contrib.auth.models import User
+from django.conf import settings
+
+
 
 # Create your views here.
 
@@ -118,6 +127,62 @@ def user_logout(request):
             )
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def google_login(request):
+
+    token = request.data.get("token")
+
+    print("Received token:", token)
+
+    if not token:
+        return Response({"error":"No token"},status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+            idinfo = id_token.verify_oauth2_token(
+                token,
+                requests.Request(),
+                settings.GOOGLE_CLIENT_ID,
+            )
+
+            print("Google response:", idinfo)
+
+            email = idinfo["email"]
+            first_name = idinfo.get("given_name", "")
+            last_name = idinfo.get("family_name", "")
+            picture = idinfo.get("picture", "")
+
+            user, created = User.objects.get_or_create(
+                username=email,
+                defaults={
+                    "email": email,
+                    "first_name": first_name,
+                    "last_name": last_name,
+                }
+            )
+
+            refresh = RefreshToken.for_user(user)
+
+            return Response({
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "user": {
+                    "id": user.id,
+                    "email": user.email,
+                    "first_name": user.first_name,
+                    "last_name": user.last_name,
+                    "picture": picture,
+
+                }
+            })
+
+    except ValueError:
+            return Response(
+                {"error": "Invalid Token"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         
 def view_blog_user():
     pass

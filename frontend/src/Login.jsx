@@ -1,6 +1,7 @@
 import React,{useState} from "react";
 import { Link,useNavigate } from "react-router-dom";
 import axios from "axios";
+import GoogleLoginButton from "./GoogleLoginButton";
 const Login = () => {
 
 
@@ -92,7 +93,13 @@ const handleChange = (event) => {
             Please fill in the details below.
           </p>
 
-         
+         <div>
+
+            <h1>Login</h1>
+
+            <GoogleLoginButton/>
+
+        </div>
           <form className="mt-10 space-y-6" onSubmit={handleSubmit}>
 
             <input
