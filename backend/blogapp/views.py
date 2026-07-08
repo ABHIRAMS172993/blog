@@ -23,7 +23,7 @@ from django.conf import settings
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
-def view_blog():
+def view_blog(request):
     blogs = BlogModel.objects.all()
     serializer = BlogSerializer(blogs,many = True)
     return Response(serializer.data)
