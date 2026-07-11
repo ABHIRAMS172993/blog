@@ -15,6 +15,7 @@ function GoogleLoginButton() {
             );
 
             console.log(response.data);
+            console.log(response.data.first_name)
 
             localStorage.setItem(
                 "access",

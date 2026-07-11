@@ -1,16 +1,13 @@
-import { useState, useEffect } from "react";
-
+import { useState } from "react";
 import "./App.css";
-import Home from "./Home";
 import Navigate from "./Navigate";
 
+
 function App() {
-  
+
 
   return (
-    <>
-    <Navigate />
-    </>
+      <Navigate />
   );
 }
 

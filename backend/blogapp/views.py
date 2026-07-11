@@ -12,7 +12,6 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 from rest_framework.response import Response
 from rest_framework import status
-
 from django.contrib.auth.models import User
 from django.conf import settings
 
@@ -183,9 +182,23 @@ def google_login(request):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        
-def view_blog_user():
-    pass
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def view_blog_user(request):
+    blogs = BlogModel.objects.filter(author = request.user)
+    serializer = BlogSerializer(blogs,many = True)
+    return Response(serializer.data)
+    
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def create_blog_user(request):
+    serializer = BlogSerializer(data=request.data)
+    if serializer.is_valid():
+        # serializer.save(author=request.user)
+        serializer.save(author=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 

@@ -2,6 +2,9 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 
+
+
+
 const Content = () => {
   const [storeData, setStoreData] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
@@ -24,6 +27,7 @@ const Content = () => {
 
   return (
     <>
+
       {/* Cards */}
       <div className="container mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {storeData.map((item) => (
@@ -51,7 +55,11 @@ const Content = () => {
             >
               View More
             </button>
+
           </div>
+          
+
+          
         ))}
       </div>
 

@@ -1,4 +1,4 @@
-import React,{useState} from "react";
+import React,{useContext, useState} from "react";
 import { Link,useNavigate } from "react-router-dom";
 import axios from "axios";
 import GoogleLoginButton from "./GoogleLoginButton";
@@ -6,6 +6,7 @@ const Login = () => {
 
 
   const navigate = useNavigate()
+
 
 
   const [formData,setFormData] = useState({
@@ -24,6 +25,7 @@ const Login = () => {
 
 localStorage.setItem("access", response.data.access);
 localStorage.setItem("refresh", response.data.refresh);
+localStorage.setItem("username", formData.username);
 
 console.log(response.data);
 alert("Login Successful");

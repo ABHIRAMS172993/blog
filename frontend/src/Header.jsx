@@ -33,6 +33,7 @@ console.log("Refresh:", refreshToken);
         console.log(response.data)
         localStorage.removeItem("access")
         localStorage.removeItem("refresh")
+        localStorage.removeItem("username")
         alert("logout Successfully");
         navigate("/login");
     }
