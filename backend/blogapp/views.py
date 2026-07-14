@@ -201,6 +201,23 @@ def create_blog_user(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@api_view(['PUT'])
+
+def edit_blog(request,id):
+    try:
+        blog = BlogModel.objects.get(id=id)
+    except BlogModel.DoesNotExist:
+        return Response(status = status.HTTP_404_NOT_FOUND)
+    
+    serializer = BlogSerializer(blog,data = request.data,partial =True)
+    if serializer.is_valid():
+        serializer.save(author = request.user)
+        return Response(serializer.data)
+    return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
 
 
 
