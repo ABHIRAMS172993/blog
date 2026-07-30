@@ -29,11 +29,11 @@ const Content = () => {
     <>
 
       {/* Cards */}
-      <div className="container mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="container mx-auto px-4 py-8 flex flex-col gap-6">
         {storeData.map((item) => (
           <div
             key={item.id}
-            className="border rounded-lg shadow-md p-6 bg-white hover:shadow-xl transition duration-300"
+            className="border rounded-lg shadow-md p-6 bg-white hover:shadow-xl transition duration-300 w-screen"
           >
             <h2 className="font-[Poppins] text-3xl font-bold">
               {item.title}

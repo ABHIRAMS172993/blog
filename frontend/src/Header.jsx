@@ -17,7 +17,7 @@ const Header = () => {
     try{
 
       console.log("Access:", accessToken);
-console.log("Refresh:", refreshToken);
+      console.log("Refresh:", refreshToken);
 
         const response  = await axios.post("http://127.0.0.1:8000/logout/",
           {
@@ -30,11 +30,11 @@ console.log("Refresh:", refreshToken);
           }
         );
 
-        console.log(response.data)
-        localStorage.removeItem("access")
-        localStorage.removeItem("refresh")
-        localStorage.removeItem("username")
         alert("logout Successfully");
+        console.log(response.data)
+        localStorage.removeItem("refresh")
+        localStorage.removeItem("access")
+        localStorage.removeItem("username")
         navigate("/login");
     }
     catch(error){

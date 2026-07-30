@@ -127,60 +127,70 @@ def user_logout(request):
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-@api_view(['POST'])
+
+
+from google.oauth2 import id_token
+from google.auth.transport import requests
+from django.conf import settings
+from django.contrib.auth.models import User
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
+import traceback
+
+
+@api_view(["POST"])
 @permission_classes([AllowAny])
 def google_login(request):
 
-    token = request.data.get("token")
-
-    print("Received token:", token)
-
-    if not token:
-        return Response({"error":"No token"},status=status.HTTP_400_BAD_REQUEST)
-    
     try:
-            idinfo = id_token.verify_oauth2_token(
-                token,
-                requests.Request(),
-                settings.GOOGLE_CLIENT_ID,
-            )
+        token = request.data.get("token")
+        print("Received token:", token)
 
-            print("Google response:", idinfo)
+        print("GOOGLE_CLIENT_ID =", settings.GOOGLE_CLIENT_ID)
 
-            email = idinfo["email"]
-            first_name = idinfo.get("given_name", "")
-            last_name = idinfo.get("family_name", "")
-            picture = idinfo.get("picture", "")
+        idinfo = id_token.verify_oauth2_token(
+            token,
+            requests.Request(),
+            settings.GOOGLE_CLIENT_ID,
+            clock_skew_in_seconds=10
 
-            user, created = User.objects.get_or_create(
-                username=email,
-                defaults={
-                    "email": email,
-                    "first_name": first_name,
-                    "last_name": last_name,
-                }
-            )
+        )
 
-            refresh = RefreshToken.for_user(user)
+        print("Google response:", idinfo)
 
-            return Response({
-                "access": str(refresh.access_token),
-                "refresh": str(refresh),
-                "user": {
-                    "id": user.id,
-                    "email": user.email,
-                    "first_name": user.first_name,
-                    "last_name": user.last_name,
-                    "picture": picture,
+        email = idinfo["email"]
+        first_name = idinfo.get("given_name", "")
+        last_name = idinfo.get("family_name", "")
+        picture = idinfo.get("picture", "")
 
-                }
-            })
+        user, created = User.objects.get_or_create(
+            username=email,
+            defaults={
+                "email": email,
+                "first_name": first_name,
+                "last_name": last_name,
+            }
+        )
 
-    except ValueError:
-            return Response(
-                {"error": "Invalid Token"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        refresh = RefreshToken.for_user(user)
+
+        return Response({
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+            "username": first_name,
+            "picture": picture,
+        })
+
+    except Exception as e:
+        traceback.print_exc()
+        print("ERROR:", repr(e))
+
+        return Response(
+            {"error": str(e)},
+            status=400
+        )
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
