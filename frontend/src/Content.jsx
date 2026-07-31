@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-
+import { useNavigate } from "react-router-dom";
 
 
 
 const Content = () => {
   const [storeData, setStoreData] = useState([]);
-  const [selectedPost, setSelectedPost] = useState(null);
+  const [storeDataBlog,setStoreDataBlog] = useState([])
+
+  const navigate = useNavigate()
 
   useEffect(() => {
 
@@ -18,6 +20,7 @@ const Content = () => {
     }
 })
 .then(res => {
+    console.log(res.data);
     setStoreData(res.data);
 })
 .catch(err => {
@@ -49,7 +52,7 @@ const Content = () => {
             </p>
 
             <button
-              onClick={() => setSelectedPost(item)}
+              onClick={() => navigate(`/blog/${item.id}`)}
               className="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md transition"
 
             >
@@ -58,30 +61,11 @@ const Content = () => {
 
           </div>
           
-
           
         ))}
       </div>
 
-      {/* Modal */}
-      {selectedPost && (
-        <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto relative p-8">
-            {/* Close Button */}
-            <button
-              onClick={() => setSelectedPost(null)}
-              className="absolute top-4 right-4 text-3xl text-gray-500 hover:text-red-500"
-            >
-              &times;
-            </button>
-
-            <p>
-              To view more.Please login
-            </p>
-              <button><Link to = "/login">Login</Link></button>
-          </div>
-        </div>
-      )}
+    
     </>
   );
 };

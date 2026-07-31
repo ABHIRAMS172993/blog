@@ -63,6 +63,19 @@ def delete_blog(request,id):
     blog.delete()
     return redirect('/')
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def blog_detail(request,id):
+    try:
+        blog = BlogModel.objects.get(id=id)
+        serializer = BlogSerializer(blog)
+        return Response(serializer.data)
+    
+    except BlogModel.DoesNotExist:
+        return Response({"error":"Blog not found"},status=status.HTTP_404_NOT_FOUND)
+
+    
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_login(request):
@@ -91,8 +104,9 @@ def user_login(request):
             return Response({
                 "access": str(refresh.access_token),
                 "refresh": str(refresh),
-                "message": "Login successful"
+                "message": f"Login Successfull.User:{user}"
             })
+        
 
     return Response(
         {"error": "Invalid credentials"},

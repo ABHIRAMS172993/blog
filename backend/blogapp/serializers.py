@@ -2,11 +2,25 @@ from .models import BlogModel
 from django.contrib.auth.models import User
 from rest_framework import serializers
 
-
 class BlogSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="author.username", read_only=True)
+    first_name = serializers.CharField(source="author.first_name", read_only=True)
+    last_name = serializers.CharField(source="author.last_name", read_only=True)
+
     class Meta:
         model = BlogModel
-        fields = "__all__"
+        fields = [
+            "id",
+            "title",
+            "subtitle",
+            "image",
+            "content",
+            "created_at",
+            "updated_at",
+            "username",
+            "first_name",
+            "last_name", 
+        ]
 
 
 class RegisterSerializer(serializers.ModelSerializer):
