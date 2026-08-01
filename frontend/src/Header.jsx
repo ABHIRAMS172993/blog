@@ -1,12 +1,16 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom';
 import axios from 'axios'
 import { useNavigate } from "react-router-dom";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
+import { HiMenu } from "react-icons/hi";
+import Sidebar from './components/Sidebar';
 
 const Header = () => {
 
+
+  const [open,setOpen] = useState(false)
   
   const navigate = useNavigate();
 
@@ -47,11 +51,10 @@ const Header = () => {
 
   {/* Left */}
   <div className="flex items-center gap-4">
-    <img
-      src="https://cdn-icons-png.flaticon.com/128/2297/2297872.png"
-      alt="Logo"
-      className="w-10 h-10 rounded-full"
-    />
+
+    <HiMenu size={30} color="white" onClick={()=>setOpen(!open)}/>
+
+   { open && <Sidebar />}
 
     <TextField
       label="Search"
@@ -66,9 +69,6 @@ const Header = () => {
 
   {/* Right */}
   <div className="flex items-center gap-6">
-    <Link to="/">Home</Link>
-
-    <Link to="/contact">Contact</Link>
 
     <Button
       variant="outlined"
