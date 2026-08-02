@@ -28,14 +28,15 @@ def view_blog(request):
     return Response(serializer.data)
 
 
-@api_view(['POST'])
+@api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_blog(request):
     serializer = BlogSerializer(data=request.data)
+
     if serializer.is_valid():
-        # serializer.save(author=request.user)
-        serializer.save()
+        serializer.save(author=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
 
