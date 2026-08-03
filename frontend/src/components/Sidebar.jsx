@@ -26,6 +26,7 @@ const Sidebar = () => {
     { name: "Home", icon: <FaHome />, path: "/" },
     { name: "My Blogs", icon: <FaBook />, path: "/my-blogs" },
     { name:"Create your Blog",icon: <FaBook />,path:"/create-blog"},
+    { name:"Edit your Blog",icon: <FaBars />,path:"/edit-blog"},
     { name: "Profile", icon: <FaUser />, path: "/profile" },
 
   ];

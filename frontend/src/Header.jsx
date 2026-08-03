@@ -1,87 +1,33 @@
-import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom';
-import axios from 'axios'
-import { useNavigate } from "react-router-dom";
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
+import React, { useState } from "react";
 import { HiMenu } from "react-icons/hi";
-import Sidebar from './components/Sidebar';
+import Sidebar from "./components/Sidebar";
 
 const Header = () => {
-
-
-  const [open,setOpen] = useState(false)
-  
-  const navigate = useNavigate();
-
-  async function handleClick(){
-    const accessToken = localStorage.getItem("access")
-    const refreshToken = localStorage.getItem("refresh")
-
-    try{
-
-      console.log("Access:", accessToken);
-      console.log("Refresh:", refreshToken);
-
-        const response  = await axios.post("http://127.0.0.1:8000/logout/",
-          {
-            refresh:refreshToken,
-          },
-          {
-            headers:{
-              Authorization:`Bearer ${accessToken}`,
-            },
-          }
-        );
-
-        alert("logout Successfully");
-        console.log(response.data)
-        localStorage.removeItem("refresh")
-        localStorage.removeItem("access")
-        localStorage.removeItem("username")
-        navigate("/login");
-    }
-    catch(error){
-        console.log(error.response?.data || error);
-    }
-  };
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className="bg-blue-300 px-6 py-3 flex items-center justify-between">
+    <>
+      {/* Header */}
+      <header className="fixed top-0 left-0 w-full h-16 bg-blue-600 flex items-center px-4 shadow-md z-50">
+        <button
+          onClick={() => setOpen(true)}
+          className="text-white hover:text-gray-200 transition"
+        >
+          <HiMenu size={26} />
+        </button>
 
-  {/* Left */}
-  <div className="flex items-center gap-4">
+        <h1 className="ml-4 text-xl font-bold text-white">
+          Blog Writer
+        </h1>
+      </header>
 
-    <HiMenu size={30} color="white" onClick={()=>setOpen(!open)}/>
+      {/* Sidebar */}
+      {open && <Sidebar />}
 
-   { open && <Sidebar />}
+      {/* Push page content below fixed header */}
+      <div className="h-16"></div>
+    </>
+  );
+};
 
-    <TextField
-      label="Search"
-      variant="outlined"
-      size="small"
-      sx={{
-        width: 250,
-        ml:16,
-      }}
-    />
-  </div>
-
-  {/* Right */}
-  <div className="flex items-center gap-6">
-
-    <Button
-      variant="outlined"
-      color="error"
-      onClick={handleClick}
-    >
-      Logout
-    </Button>
-  </div>
-
-</div>
-
-  )
-}
-
-export default Header
+export default Header;

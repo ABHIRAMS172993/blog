@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated,AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import BlogModel
+from .models import BlogModel,Payment,Subscription
 from .serializers import BlogSerializer,RegisterSerializer,LoginSerializer,LogoutSerializer
 from rest_framework import status
 from django.contrib.auth.models import User
@@ -14,6 +14,9 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth.models import User
 from django.conf import settings
+import razorpay
+from django.utils import timezone
+from datetime import timedelta
 
 
 
@@ -24,6 +27,15 @@ from django.conf import settings
 @permission_classes([IsAuthenticated])
 def view_blog(request):
     blogs = BlogModel.objects.all()
+    serializer = BlogSerializer(blogs,many = True)
+    return Response(serializer.data)
+
+
+# view only user's blogs
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def view_blog_user(request):
+    blogs = BlogModel.objects.filter(author = request.user)
     serializer = BlogSerializer(blogs,many = True)
     return Response(serializer.data)
 
@@ -207,12 +219,7 @@ def google_login(request):
             status=400
         )
 
-@api_view(['GET'])
-@permission_classes([IsAuthenticated])
-def view_blog_user(request):
-    blogs = BlogModel.objects.filter(author = request.user)
-    serializer = BlogSerializer(blogs,many = True)
-    return Response(serializer.data)
+
     
 
 @api_view(['POST'])
@@ -242,6 +249,72 @@ def edit_blog(request,id):
 
 
 
+client = razorpay.Client(
+    auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET)
+)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_order(request):
+
+    amount = 19900        # ₹199
+
+    order = client.order.create({
+        "amount": amount,
+        "currency": "INR",
+        "payment_capture": 1
+    })
+
+    Payment.objects.create(
+        user=request.user,
+        razorpay_order_id=order["id"],
+        amount=amount / 100
+    )
+
+    return Response({
+        "order_id": order["id"],
+        "amount": amount,
+        "key": settings.RAZORPAY_KEY_ID
+    })
+
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def verify_payment(request):
+    order_id = request.data["razorpay_order_id"]
+    payment_id = request.data["razorpay_payment_id"]
+    signature = request.data["razorpay_signature"]
+
+    client.utility.verify_payment_signature({
+        "razorpay_order_id": order_id,
+        "razorpay_payment_id": payment_id,
+        "razorpay_signature": signature,
+    })
+
+    payment = Payment.objects.get(razorpay_order_id=order_id)
+    payment.razorpay_payment_id = payment_id
+    payment.razorpay_signature = signature
+    payment.status = "Success"
+    payment.save()
+
+    subscription, created = Subscription.objects.get_or_create(
+        user=request.user,
+        defaults={
+            "plan": "MONTHLY",
+            "is_active": True,
+            "end_date": timezone.now() + timedelta(days=30),
+        },
+    )
+
+    if not created:
+        subscription.plan = "MONTHLY"
+        subscription.is_active = True
+        subscription.end_date = timezone.now() + timedelta(days=30)
+        subscription.save()
+
+    return Response({"message": "Payment Successful"})
 
 
 

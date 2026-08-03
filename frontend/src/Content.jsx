@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 
 const Content = () => {
   const [storeData, setStoreData] = useState([]);
-  const [storeDataBlog,setStoreDataBlog] = useState([])
 
   const navigate = useNavigate()
 
@@ -32,11 +31,11 @@ const Content = () => {
     <>
 
       {/* Cards */}
-      <div className="container mx-auto px-4 py-8 flex flex-col gap-6">
+      <div className="container mx-auto px-4 py-8 flex flex-col gap-6 mt-12">
         {storeData.map((item) => (
           <div
             key={item.id}
-            className="border rounded-lg shadow-md p-6 bg-white hover:shadow-xl transition duration-300 w-screen"
+            className="border rounded-lg shadow-md p-6 bg-white hover:shadow-xl transition duration-300 w-full"
           >
             <h2 className="font-[Poppins] text-3xl font-bold">
               {item.title}

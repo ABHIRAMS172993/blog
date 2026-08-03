@@ -8,6 +8,9 @@ import Contact from './Contact'
 import BlogDetail from './BlogDetail'
 import Profile from './Profile'
 import CreateBlog from './CreateBlog'
+import ViewBlogs from './ViewBlogs'
+import EditBlog from './EditBlog'
+import Payment from "./Payment"
 
 const Navigate = () => {
 
@@ -21,6 +24,9 @@ const Navigate = () => {
         <Route path = '/blog/:id' element = {<BlogDetail />} ></Route>
         <Route path= '/profile' element = {<Profile />} />,
         <Route path = '/create-blog' element = {<CreateBlog/>} />,
+        <Route path= '/my-blogs' element = {<ViewBlogs />} />,
+        <Route path = 'edit-blog' element = {<EditBlog />} />,
+        <Route path = "/payment" element = {<Payment />} />,
     </Routes>
 
   )
