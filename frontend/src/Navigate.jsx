@@ -11,6 +11,7 @@ import CreateBlog from './CreateBlog'
 import ViewBlogs from './ViewBlogs'
 import EditBlog from './EditBlog'
 import Payment from "./Payment"
+import HomePage from "./HomePage"
 
 const Navigate = () => {
 
@@ -27,6 +28,8 @@ const Navigate = () => {
         <Route path= '/my-blogs' element = {<ViewBlogs />} />,
         <Route path = 'edit-blog' element = {<EditBlog />} />,
         <Route path = "/payment" element = {<Payment />} />,
+        <Route path = "/home" element = {<HomePage />} />,
+
     </Routes>
 
   )
