@@ -25,7 +25,7 @@ function GoogleLoginButton() {
                 response.data.refresh
             );
 
-            navigate("/");
+            navigate("/home");
 
         }
 

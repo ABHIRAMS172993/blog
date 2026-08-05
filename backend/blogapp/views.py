@@ -317,6 +317,24 @@ def verify_payment(request):
     return Response({"message": "Payment Successful"})
 
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def profile(request):
+
+    blogs = BlogModel.objects.filter(author = request.user)
+    return Response(
+    {
+        "count": blogs.count(),
+        "user": {
+            "id": request.user.id,
+            "username": request.user.username,
+            "first_name": request.user.first_name,
+            "last_name": request.user.last_name,
+            "email": request.user.email,
+        },
+    },
+    status=status.HTTP_200_OK,
+    )
 
 
 # {

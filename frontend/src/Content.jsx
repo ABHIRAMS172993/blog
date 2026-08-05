@@ -1,71 +1,91 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-
-
 
 const Content = () => {
   const [storeData, setStoreData] = useState([]);
-
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   useEffect(() => {
-
     const token = localStorage.getItem("access");
-    axios.get("http://127.0.0.1:8000/", {
-    headers: {
-        Authorization: `Bearer ${token}`
-    }
-})
-.then(res => {
-    console.log(res.data);
-    setStoreData(res.data);
-})
-.catch(err => {
-    console.log(err);
-});
+    axios
+      .get("http://127.0.0.1:8000/", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => {
+        setStoreData(res.data);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   }, []);
 
   return (
-    <>
+    <div className="relative min-h-screen bg-slate-950 py-12 overflow-hidden px-4 ">
+      {/* Decorative Background Lighting */}
+      <div className="absolute top-10 left-10 w-96 h-96 bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-20 right-10 w-96 h-96 bg-cyan-500/5 rounded-full blur-[120px] pointer-events-none" />
 
-      {/* Cards */}
-      <div className="container mx-auto px-4 py-8 flex flex-col gap-6 mt-12">
-        {storeData.map((item) => (
-          <div
-            key={item.id}
-            className="border rounded-lg shadow-md p-6 bg-white hover:shadow-xl transition duration-300 w-full"
-          >
-            <h2 className="font-[Poppins] text-3xl font-bold">
-              {item.title}
-            </h2>
-
-            <p className="font-[Inter] text-gray-600 mt-2">
-              {item.subtitle}
-            </p>
-
-            <p className="font-[Merriweather] leading-7 mt-5">
-              {item.content.substring(0, 250)}
-              {item.content.length > 250 && "..."}
-            </p>
-
-            <button
-              onClick={() => navigate(`/blog/${item.id}`)}
-              className="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md transition"
-
-            >
-              View More
-            </button>
-
+      {/* Cards List Container */}
+      <div className="container max-w-4xl mx-auto flex flex-col gap-8 relative z-10">
+        
+        {storeData.length === 0 ? (
+          /* Premium Empty / Loading State Widget */
+          <div className="text-center py-20 backdrop-blur-md bg-white/[0.01] border border-white/5 rounded-3xl p-8">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-4 animate-pulse">
+              <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 4a2 2 0 00-2-2m-2 3h.01M5.5 8.5H12M5.5 12H12M5.5 15.5H8" />
+              </svg>
+            </div>
+            <p className="text-slate-400 text-sm font-medium">Fetching your blogs from the database...</p>
           </div>
-          
-          
-        ))}
-      </div>
+        ) : (
+          storeData.map((item) => (
+            /* Glassmorphic Blog Card */
+            <div
+              key={item.id}
+              className="backdrop-blur-md bg-white/[0.02] border border-white/5 hover:border-emerald-500/30 rounded-3xl p-6 shadow-2xl relative group transition-all duration-300  overflow-hidden w-full"
+            >
+              {/* Card Hover Glow Layer */}
+              <div className="absolute -inset-px bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-    
-    </>
+              <div className="relative z-10">
+                {/* Meta details / Subtitle */}
+                {item.subtitle && (
+                  <span className="text-xs font-bold text-teal-400/90 font-mono uppercase tracking-wider block mb-2">
+                    {item.subtitle}
+                  </span>
+                )}
+
+                {/* Card Title */}
+                <h2 className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300 group-hover:text-emerald-400 transition-colors duration-300">
+                  {item.title}
+                </h2>
+
+                {/* Substring preview of content */}
+                <p className="text-slate-400 mt-4 leading-relaxed font-sans text-sm md:text-base">
+                  {item.content.substring(0, 250)}
+                  {item.content.length > 250 && "..."}
+                </p>
+
+                {/* Action button */}
+                <button
+                  onClick={() => navigate(`/blog/${item.id}`)}
+                  className="mt-6 relative inline-flex items-center gap-1.5 bg-white text-slate-950 font-bold px-6 py-2.5 rounded-xl hover:bg-slate-100 active:scale-95 transition-all duration-300 shadow-md hover:shadow-emerald-500/20 text-sm"
+                >
+                  <span>View More</span>
+                  <svg className="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
   );
 };
 

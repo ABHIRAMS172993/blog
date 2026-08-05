@@ -18,7 +18,8 @@ const Navigate = () => {
   return (
 
     <Routes>
-        <Route path = '/' element = {<Home />}/>
+        <Route path = '/' element = {<HomePage />} />,
+        <Route path = '/home' element = {<Home />}/>
         <Route path = '/register' element = {<Register />}/>
         <Route path = '/login' element = {<Login />}/>
         <Route path = '/contact' element = {<Contact />} />
@@ -27,8 +28,7 @@ const Navigate = () => {
         <Route path = '/create-blog' element = {<CreateBlog/>} />,
         <Route path= '/my-blogs' element = {<ViewBlogs />} />,
         <Route path = 'edit-blog' element = {<EditBlog />} />,
-        <Route path = "/payment" element = {<Payment />} />,
-        <Route path = "/home" element = {<HomePage />} />,
+        <Route path = "/payment" element = {<Payment />} />
 
     </Routes>
 

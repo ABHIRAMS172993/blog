@@ -1,154 +1,169 @@
-import React,{useContext, useState} from "react";
-import { Link,useNavigate } from "react-router-dom";
+import React, { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import GoogleLoginButton from "./GoogleLoginButton";
+
 const Login = () => {
+  const navigate = useNavigate();
 
+  const [formData, setFormData] = useState({
+    username: "",
+    password: "",
+  });
 
-  const navigate = useNavigate()
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-
-
-  const [formData,setFormData] = useState({
-    'username':'',
-    'password':''
-  })
-
- const handleSubmit = async (event) => {
-    event.preventDefault()
-
-    try{
+    try {
       const response = await axios.post(
-    "http://127.0.0.1:8000/login/",
-    formData
-);
+        `${import.meta.env.VITE_API_URL}/login/`,
+        formData
+      );
 
-localStorage.setItem("access", response.data.access);
-localStorage.setItem("refresh", response.data.refresh);
-localStorage.setItem("username", formData.username);
+      localStorage.setItem("access", response.data.access);
+      localStorage.setItem("refresh", response.data.refresh);
+      localStorage.setItem("username", formData.username);
 
-console.log(response.data);
-alert("Login Successful");
-navigate("/")
+      console.log(response.data);
+      alert("Login Successful");
+      navigate("/home");
+    } catch (error) {
+      console.log("Error:", error.response?.data || error);
+      alert("Login unsuccessful. Please check your credentials.");
 
-
+      setFormData({
+        username: "",
+        password: "",
+      });
     }
+  };
 
-  catch(error){
-    console.log("Error:", error.response?.data || error)
-    alert("Login unsuccessful")
-      
-    setFormData({
-      username: "",
-      password: "",
-    });
-    
-  }
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
-
-
-
-  }
-
-
-const handleChange = (event) => {
-  const { name, value } = event.target;
-
-  setFormData((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
-};
-
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
   return (
-    <div className="min-h-screen bg-black flex justify-center items-center px-6"
-    style={{
-    backgroundImage:
-      'url("https://transparenttextures.com/patterns/black-thread-light.png")',
-  }}>
-    
-    
-      <div className="flex w-[1100px] h-[650px] rounded-[32px] overflow-hidden shadow-2xl border border-white/10">
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12 overflow-hidden">
+      {/* Dynamic Radial Ambient Lights (matches BlogDetail) */}
+      <div className="absolute top-1/4 left-1/4 w-[550px] h-[550px] bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] bg-cyan-500/5 rounded-full blur-[140px] pointer-events-none" />
 
-      
-        <div className="w-[420px] bg-gradient-to-br from-purple-700 via-purple-800 to-purple-950 flex flex-col justify-center items-center p-10">
-          <h1 className="text-white text-4xl font-bold font-[Poppins] text-center leading-tight">
-           Please
-            <br />
-            Log in
-          </h1>
+      {/* Main Glassmorphism Container */}
+      <div className="relative z-10 flex flex-col md:flex-row max-w-4xl w-full rounded-3xl backdrop-blur-md bg-white/[0.02] border border-white/5 shadow-2xl overflow-hidden">
+        
+        {/* Left Side Branding / Welcome Panel */}
+        <div className="md:w-[380px] bg-gradient-to-br from-emerald-950/40 via-slate-900/60 to-cyan-950/40 p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/5">
+          <div>
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-8">
+              <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+              </svg>
+            </div>
 
-          <p className="text-gray-200 text-center mt-6 leading-7">
-            Join our platform and Login your account to access all features.
-            Start your journey with us today.
-          </p>
+            <span className="text-xs font-bold text-teal-400/90 font-mono uppercase tracking-wider block mb-2">
+              Welcome Back
+            </span>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Log in to <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+                BlogWriter
+              </span>
+            </h1>
+
+            <p className="text-slate-400 mt-4 text-sm leading-relaxed">
+              Access your personal publisher dashboard, draft new articles, and manage your community.
+            </p>
+          </div>
+
+          <div className="pt-8 border-t border-white/5 mt-8 md:mt-0">
+            <p className="text-xs text-slate-500 font-mono">
+              BlogWriter Publisher Network
+            </p>
+          </div>
         </div>
 
-    
-        <div className="flex-1 bg-[#0F0F0F] px-12 py-12 flex flex-col justify-center">
-          <h2 className="text-white text-4xl font-bold font-[Poppins]">
-            Log in
-          </h2>
+        {/* Right Side Form Panel */}
+        <div className="flex-1 p-8 sm:p-10 flex flex-col justify-center">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-white tracking-tight">
+              Sign In
+            </h2>
+            <p className="text-slate-400 text-sm mt-1">
+              Please enter your account details below.
+            </p>
+          </div>
 
-          <p className="text-gray-400 mt-2">
-            Please fill in the details below.
-          </p>
+          {/* Form */}
+          <form className="space-y-5" onSubmit={handleSubmit}>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2 font-mono">
+                Username
+              </label>
+              <input
+                type="text"
+                placeholder="Enter your username"
+                className="w-full px-4 py-3.5 bg-white/[0.03] border border-white/10 rounded-xl text-slate-100 placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all text-sm"
+                name="username"
+                onChange={handleChange}
+                value={formData.username}
+                required
+              />
+            </div>
 
-         <div>
-
-            <h1>Login</h1>
-
-            <GoogleLoginButton/>
-
-        </div>
-          <form className="mt-10 space-y-6" onSubmit={handleSubmit}>
-
-            <input
-              type="text"
-              placeholder="Username"
-              className="w-full p-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-300"
-              name = 'username'
-              onChange={handleChange}
-              value = {formData.username}
-            />
-
-
-            <input
-              type="password"
-              placeholder="Password"
-              className="w-full p-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-300"
-              name = 'password'
-              onChange={handleChange}
-              value = {formData.password}
-            />
-
+            <div>
+              <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2 font-mono">
+                Password
+              </label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                className="w-full px-4 py-3.5 bg-white/[0.03] border border-white/10 rounded-xl text-slate-100 placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all text-sm"
+                name="password"
+                onChange={handleChange}
+                value={formData.password}
+                required
+              />
+            </div>
 
             <button
               type="submit"
-              className="w-full bg-purple-700 hover:bg-purple-600 text-white font-semibold py-4 rounded-xl transition-all duration-300 cursor-pointer"
+              className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-emerald-500/10 cursor-pointer text-sm"
             >
-              Create Account
+              Log In
             </button>
           </form>
 
-         
-         
-          <div className="flex items-center my-8">
-            <div className="flex-1 h-px bg-gray-700"></div>
-            <span className="px-4 text-gray-500 text-sm">OR</span>
-            <div className="flex-1 h-px bg-gray-700"></div>
+          {/* Divider */}
+          <div className="flex items-center my-6">
+            <div className="flex-1 h-px bg-white/5"></div>
+            <span className="px-4 text-slate-500 text-xs font-mono uppercase tracking-wider">
+              OR
+            </span>
+            <div className="flex-1 h-px bg-white/5"></div>
           </div>
 
-          
-          
-          <p className="text-center text-gray-400">
-            Have you created an account?
-            <span className="text-purple-400 hover:text-purple-300 cursor-pointer ml-2 font-medium">
-              <Link to="/Register">Signup</Link>
-            </span>
+          {/* Google OAuth Component */}
+          <div className="">
+            <GoogleLoginButton />
+          </div>
+
+          {/* Registration Redirect */}
+          <p className="text-center text-slate-400 mt-8 text-sm">
+            Don't have an account?{" "}
+            <Link
+              to="/Register"
+              className="text-teal-400 hover:text-teal-300 font-semibold transition-colors duration-200"
+            >
+              Sign up
+            </Link>
           </p>
         </div>
+
       </div>
     </div>
   );
