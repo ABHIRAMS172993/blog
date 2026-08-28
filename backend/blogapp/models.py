@@ -26,6 +26,14 @@ class BlogModel(models.Model):
         return self.title
 
 
+class Comment(models.Model):
+    blog=models.ForeignKey(BlogModel,on_delete=models.CASCADE,related_name='comments')
+    comment = models.TextField()
+
+    def __str__(self):
+        return self.comment
+
+
 class Payment(models.Model):
     STATUS_CHOICES = [
         ("Pending", "Pending"),
