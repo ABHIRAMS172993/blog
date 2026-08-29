@@ -27,11 +27,10 @@ class BlogModel(models.Model):
 
 
 class Comment(models.Model):
-    blog=models.ForeignKey(BlogModel,on_delete=models.CASCADE,related_name='comments')
-    comment = models.TextField()
-
-    def __str__(self):
-        return self.comment
+    blog = models.ForeignKey(BlogModel, on_delete=models.CASCADE, related_name='comments')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='comments', null=True, blank=True)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Payment(models.Model):

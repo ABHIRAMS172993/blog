@@ -1,11 +1,20 @@
-from .models import BlogModel
+from .models import BlogModel,Comment
 from django.contrib.auth.models import User
 from rest_framework import serializers
+
+class CommentSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ['id', 'blog', 'user', 'username', 'content', 'created_at']
+        read_only_fields = ['user', 'blog']
 
 class BlogSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="author.username", read_only=True)
     first_name = serializers.CharField(source="author.first_name", read_only=True)
     last_name = serializers.CharField(source="author.last_name", read_only=True)
+    comments = CommentSerializer(many=True, read_only=True)
 
     class Meta:
         model = BlogModel
@@ -20,6 +29,7 @@ class BlogSerializer(serializers.ModelSerializer):
             "username",
             "first_name",
             "last_name", 
+            "comments",
         ]
 
 
@@ -53,3 +63,6 @@ class LoginSerializer(serializers.Serializer):
 
 class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField()
+
+
+                  

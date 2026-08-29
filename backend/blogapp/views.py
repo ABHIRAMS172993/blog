@@ -1,198 +1,182 @@
-from django.shortcuts import render,redirect
-from rest_framework.response import Response
-from rest_framework.decorators import api_view,permission_classes
-from rest_framework.permissions import IsAuthenticated,AllowAny
-from rest_framework_simplejwt.tokens import RefreshToken
-from .models import BlogModel,Payment,Subscription
-from .serializers import BlogSerializer,RegisterSerializer,LoginSerializer,LogoutSerializer
-from rest_framework import status
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate
-from google.oauth2 import id_token
-from google.auth.transport import requests
-from rest_framework.response import Response
-from rest_framework import status
-from django.contrib.auth.models import User
-from django.conf import settings
 import razorpay
-from django.utils import timezone
+import traceback
 from datetime import timedelta
+from django.conf import settings
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
+from django.utils import timezone
+from google.auth.transport import requests
+from google.oauth2 import id_token
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.generics import get_object_or_404
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
 
+from .models import BlogModel, Comment, Payment, Subscription
+from .serializers import (
+    BlogSerializer,
+    CommentSerializer,
+    LoginSerializer,
+    LogoutSerializer,
+    RegisterSerializer,
+)
 
-
-# Create your views here.
-
+# ----------------- BLOG VIEWS ----------------- #
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def view_blog(request):
-    blogs = BlogModel.objects.all()
-    serializer = BlogSerializer(blogs,many = True)
+    blogs = BlogModel.objects.all().order_by('-created_at')
+    serializer = BlogSerializer(blogs, many=True)
     return Response(serializer.data)
 
-
-# view only user's blogs
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def view_blog_user(request):
-    blogs = BlogModel.objects.filter(author = request.user)
-    serializer = BlogSerializer(blogs,many = True)
+    blogs = BlogModel.objects.filter(author=request.user).order_by('-created_at')
+    serializer = BlogSerializer(blogs, many=True)
     return Response(serializer.data)
-
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_blog(request):
     serializer = BlogSerializer(data=request.data)
-
     if serializer.is_valid():
         serializer.save(author=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
-
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
 
-@api_view(['PUT'])
-
-def edit_blog(request,id):
-    try:
-        blog = BlogModel.objects.get(id=id)
-    except BlogModel.DoesNotExist:
-        return Response(status = status.HTTP_404_NOT_FOUND)
-    
-    serializer = BlogSerializer(blog,data = request.data,partial =True)
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def create_blog_user(request):
+    serializer = BlogSerializer(data=request.data)
     if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data)
-    return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
-
-@api_view(['DELETE'])
-def delete_blog(request,id):
-    try:
-        blog = BlogModel.objects.get(id=id)
-    except BlogModel.DoesNotExist:
-        return Response({'error':f"Blog with id {id} not found"})
-    
-    blog.delete()
-    return redirect('/')
+        serializer.save(author=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
-def blog_detail(request,id):
-    try:
-        blog = BlogModel.objects.get(id=id)
-        serializer = BlogSerializer(blog)
-        return Response(serializer.data)
-    
-    except BlogModel.DoesNotExist:
-        return Response({"error":"Blog not found"},status=status.HTTP_404_NOT_FOUND)
+def blog_detail(request, id):
+    blog = get_object_or_404(BlogModel, id=id)
+    serializer = BlogSerializer(blog)
+    return Response(serializer.data)
 
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])
+def edit_blog(request, id):
+    blog = get_object_or_404(BlogModel, id=id)
+    if blog.author != request.user:
+        return Response({"error": "You do not have permission to edit this post."}, status=status.HTTP_403_FORBIDDEN)
     
+    serializer = BlogSerializer(blog, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def delete_blog(request, id):
+    blog = get_object_or_404(BlogModel, id=id)
+    if blog.author != request.user:
+        return Response({"error": "You do not have permission to delete this post."}, status=status.HTTP_403_FORBIDDEN)
+    
+    blog.delete()
+    return Response({"message": "Blog deleted successfully"}, status=status.HTTP_200_OK)
+
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
+
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.response import Response
+from rest_framework import status
+from django.shortcuts import get_object_or_404
+from .models import BlogModel
+from .serializers import CommentSerializer
+
+# ----------------- COMMENT VIEWS ----------------- #
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticatedOrReadOnly])
+def blog_comments(request, id):
+    blog = get_object_or_404(BlogModel, id=id)
+
+    if request.method == 'GET':
+        comments = blog.comments.all().order_by('-created_at')
+        serializer = CommentSerializer(comments, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    elif request.method == 'POST':
+        serializer = CommentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(user=request.user, blog=blog)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+# ----------------- AUTH VIEWS ----------------- #
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_login(request):
-    serializer = RegisterSerializer(data = request.data)
+    serializer = RegisterSerializer(data=request.data)
     if serializer.is_valid():
         serializer.save()
-        return Response(serializer.data,status=status.HTTP_201_CREATED)
-    return Response(serializer.errors,status = status.HTTP_400_BAD_REQUEST)
-    
-from rest_framework_simplejwt.tokens import RefreshToken
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def user_login(request):
     serializer = LoginSerializer(data=request.data)
-
     if serializer.is_valid():
         username = serializer.validated_data["username"]
         password = serializer.validated_data["password"]
-
         user = authenticate(username=username, password=password)
 
         if user:
             refresh = RefreshToken.for_user(user)
-
             return Response({
                 "access": str(refresh.access_token),
                 "refresh": str(refresh),
-                "message": f"Login Successfull.User:{user}"
+                "message": f"Login Successful. User: {user.username}"
             })
-        
 
-    return Response(
-        {"error": "Invalid credentials"},
-        status=status.HTTP_401_UNAUTHORIZED
-    )
-        
+    return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def user_logout(request):
     serializer = LogoutSerializer(data=request.data)
-
     if serializer.is_valid():
-        refresh_token = serializer.validated_data["refresh"]
-
         try:
-            token = RefreshToken(refresh_token)
+            token = RefreshToken(serializer.validated_data["refresh"])
             token.blacklist()
-
-            return Response(
-                {"message": "Logged out successfully"},
-                status=status.HTTP_200_OK
-            )
-
+            return Response({"message": "Logged out successfully"}, status=status.HTTP_200_OK)
         except Exception as e:
-            print(e)  # This will appear in the Django terminal
-
-            return Response(
-                {"error": str(e)},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-
-from google.oauth2 import id_token
-from google.auth.transport import requests
-from django.conf import settings
-from django.contrib.auth.models import User
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
-import traceback
-
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def google_login(request):
-
     try:
         token = request.data.get("token")
-        print("Received token:", token)
-
-        print("GOOGLE_CLIENT_ID =", settings.GOOGLE_CLIENT_ID)
-
         idinfo = id_token.verify_oauth2_token(
             token,
             requests.Request(),
             settings.GOOGLE_CLIENT_ID,
             clock_skew_in_seconds=10
-
         )
-
-        print("Google response:", idinfo)
 
         email = idinfo["email"]
         first_name = idinfo.get("given_name", "")
         last_name = idinfo.get("family_name", "")
         picture = idinfo.get("picture", "")
 
-        user, created = User.objects.get_or_create(
+        user, _ = User.objects.get_or_create(
             username=email,
             defaults={
                 "email": email,
@@ -202,64 +186,24 @@ def google_login(request):
         )
 
         refresh = RefreshToken.for_user(user)
-
         return Response({
             "access": str(refresh.access_token),
             "refresh": str(refresh),
-            "username": first_name,
+            "username": first_name or user.username,
             "picture": picture,
         })
-
     except Exception as e:
         traceback.print_exc()
-        print("ERROR:", repr(e))
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(
-            {"error": str(e)},
-            status=400
-        )
+# ----------------- PAYMENTS & PROFILE ----------------- #
 
-
-    
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def create_blog_user(request):
-    serializer = BlogSerializer(data=request.data)
-    if serializer.is_valid():
-        # serializer.save(author=request.user)
-        serializer.save(author=request.user)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-@api_view(['PUT'])
-
-def edit_blog(request,id):
-    try:
-        blog = BlogModel.objects.get(id=id)
-    except BlogModel.DoesNotExist:
-        return Response(status = status.HTTP_404_NOT_FOUND)
-    
-    serializer = BlogSerializer(blog,data = request.data,partial =True)
-    if serializer.is_valid():
-        serializer.save(author = request.user)
-        return Response(serializer.data)
-    return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
-
-
-
-client = razorpay.Client(
-    auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET)
-)
-
+client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_order(request):
-
-    amount = 19900        # ₹199
-
+    amount = 19900  # ₹199
     order = client.order.create({
         "amount": amount,
         "currency": "INR",
@@ -277,8 +221,6 @@ def create_order(request):
         "amount": amount,
         "key": settings.RAZORPAY_KEY_ID
     })
-
-
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
@@ -316,14 +258,11 @@ def verify_payment(request):
 
     return Response({"message": "Payment Successful"})
 
-
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def profile(request):
-
-    blogs = BlogModel.objects.filter(author = request.user)
-    return Response(
-    {
+    blogs = BlogModel.objects.filter(author=request.user)
+    return Response({
         "count": blogs.count(),
         "user": {
             "id": request.user.id,
@@ -332,13 +271,4 @@ def profile(request):
             "last_name": request.user.last_name,
             "email": request.user.email,
         },
-    },
-    status=status.HTTP_200_OK,
-    )
-
-
-# {
-#   "username": "AbhiramS",
-#   "email": "abhi@gmail.com",
-#   "password": "Abhi@12Chediroad"
-# }
+    }, status=status.HTTP_200_OK)
