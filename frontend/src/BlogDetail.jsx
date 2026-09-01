@@ -50,7 +50,7 @@ const BlogDetail = () => {
     return;
   }
 
-  // Safely clean base URL regardless of .env spaces or slashes
+
   const rawUrl = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").trim();
   const cleanUrl = rawUrl.replace(/\/+$/, "");
 
@@ -61,7 +61,7 @@ const BlogDetail = () => {
       },
     });
 
-    // Remove comment immediately from React state (coercing ID comparison safely)
+  
     setComments((prevComments) =>
       prevComments.filter((comment) => String(comment.id) !== String(commentId))
     );
@@ -99,7 +99,6 @@ const BlogDetail = () => {
         }
       );
 
-      // Prepend newly created comment
       setComments((prev) => [res.data, ...prev]);
       setCommentInput("");
     } catch (err) {
@@ -181,7 +180,7 @@ const BlogDetail = () => {
             </div>
           </div>
 
-          {/* Feature Image Banner */}
+         
           {blogData.image && (
             <div className="rounded-3xl border border-white/5 shadow-2xl overflow-hidden mb-10 aspect-video relative group">
               <img
@@ -235,7 +234,7 @@ const BlogDetail = () => {
             </div>
           </form>
 
-          {/* Comments List */}
+         
           <div className="space-y-4">
             {comments.length === 0 ? (
               <div className="text-center py-12 border border-dashed border-white/10 rounded-2xl">
