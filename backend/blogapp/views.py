@@ -82,7 +82,10 @@ def edit_blog(request, id):
 def delete_blog(request, id):
     blog = get_object_or_404(BlogModel, id=id)
     if blog.author != request.user:
-        return Response({"error": "You do not have permission to delete this post."}, status=status.HTTP_403_FORBIDDEN)
+        return Response(
+            {"error": "You do not have permission to delete this post."}, 
+            status=status.HTTP_403_FORBIDDEN
+        )
     
     blog.delete()
     return Response({"message": "Blog deleted successfully"}, status=status.HTTP_200_OK)
@@ -99,22 +102,37 @@ from .serializers import CommentSerializer
 
 # ----------------- COMMENT VIEWS ----------------- #
 
-@api_view(['GET', 'POST'])
+@api_view(['GET', 'POST', 'DELETE'])
 @permission_classes([IsAuthenticatedOrReadOnly])
 def blog_comments(request, id):
-    blog = get_object_or_404(BlogModel, id=id)
-
+    # 1. GET: List comments for a blog post (id = blog_id)
     if request.method == 'GET':
+        blog = get_object_or_404(BlogModel, id=id)
         comments = blog.comments.all().order_by('-created_at')
         serializer = CommentSerializer(comments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    # 2. POST: Add a new comment to a blog post (id = blog_id)
     elif request.method == 'POST':
+        blog = get_object_or_404(BlogModel, id=id)
         serializer = CommentSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(user=request.user, blog=blog)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    # 3. DELETE: Remove a comment by its ID (id = comment_id)
+    elif request.method == 'DELETE':
+        comment = get_object_or_404(Comment, id=id)
+        if comment.user != request.user and comment.blog.author != request.user:
+            return Response(
+                {"error": "You do not have permission to delete this comment."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        comment.delete()
+        return Response({"message": "Comment deleted successfully."}, status=status.HTTP_200_OK)
+
+
     
 # ----------------- AUTH VIEWS ----------------- #
 

@@ -14,7 +14,8 @@ from .views import (
     create_order,
     verify_payment,
     profile,
-    blog_comments,  
+    blog_comments, 
+  
 )
 
 urlpatterns = [
@@ -27,6 +28,7 @@ urlpatterns = [
 
     # Combined Comments endpoint (handles both GET and POST)
     path('blog/<int:id>/comments/', blog_comments),
+
 
     # User-specific blog management
     path('view_user/', view_blog_user),

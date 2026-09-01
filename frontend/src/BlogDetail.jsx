@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { Trash2, Trash } from "lucide-react";
+import { TrashIcon } from "@heroicons/react/24/outline";
 import axios from "axios";
 
 const BlogDetail = () => {
@@ -35,6 +37,43 @@ const BlogDetail = () => {
 
     fetchBlogDetail();
   }, [id]);
+
+
+ const handleDeleteComment = async (commentId) => {
+  const token = localStorage.getItem("access");
+  if (!token) {
+    navigate("/login");
+    return;
+  }
+
+  if (!window.confirm("Are you sure you want to delete this comment?")) {
+    return;
+  }
+
+  // Safely clean base URL regardless of .env spaces or slashes
+  const rawUrl = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").trim();
+  const cleanUrl = rawUrl.replace(/\/+$/, "");
+
+  try {
+    await axios.delete(`${cleanUrl}/blog/${commentId}/comments/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    // Remove comment immediately from React state (coercing ID comparison safely)
+    setComments((prevComments) =>
+      prevComments.filter((comment) => String(comment.id) !== String(commentId))
+    );
+  } catch (err) {
+    console.error("Error deleting comment:", err);
+    alert(
+      err.response?.data?.error || 
+      err.response?.data?.detail || 
+      "Failed to delete comment. Please try again."
+    );
+  }
+};
 
   const handleCommentSubmit = async (e) => {
     e.preventDefault();
@@ -232,6 +271,12 @@ const BlogDetail = () => {
                     <p className="text-slate-300 text-sm leading-relaxed pl-11">
                       {item.content || item.text}
                     </p>
+
+                    <button className="absolute bottom-3.5 right-3.5 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-all duration-200 cursor-pointer"
+                    onClick={() => handleDeleteComment(item.id)}>
+                      <TrashIcon className="w-5 h-5" />
+                    </button>
+
                   </div>
                 );
               })
