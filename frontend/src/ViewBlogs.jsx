@@ -5,6 +5,13 @@ import { useNavigate } from "react-router-dom";
 const ViewBlogs = () => {
   const navigate = useNavigate();
   const [storeData, setStoreData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const getReadingTime = (text = "") => {
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.ceil(words / 200));
+  };
 
   useEffect(() => {
     const token = localStorage.getItem("access");
@@ -16,11 +23,15 @@ const ViewBlogs = () => {
         },
       })
       .then((res) => {
-        console.log(res.data);
         setStoreData(res.data);
+        setError(false);
       })
       .catch((err) => {
         console.log(err);
+        setError(true);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
@@ -43,8 +54,8 @@ const ViewBlogs = () => {
 
       {/* Cards List Container */}
       <div className="container max-w-4xl mx-auto flex flex-col gap-8 relative z-10">
-        {storeData.length === 0 ? (
-          /* Premium Empty / Loading State Skeleton */
+        {loading ? (
+          /* Loading State Skeleton */
           <div className="text-center py-20 backdrop-blur-md bg-white/[0.01] border border-white/5 rounded-3xl p-8">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-4 animate-pulse">
               <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -52,6 +63,29 @@ const ViewBlogs = () => {
               </svg>
             </div>
             <p className="text-slate-400 text-sm font-medium">Fetching your blogs from the database...</p>
+          </div>
+        ) : error ? (
+          /* Error State */
+          <div className="text-center py-16 backdrop-blur-md bg-white/[0.01] border border-rose-500/20 rounded-3xl p-8">
+            <p className="text-rose-400 text-sm font-medium">Unable to load your blogs. Please make sure you are logged in.</p>
+            <button
+              onClick={() => navigate("/login")}
+              className="mt-5 inline-flex items-center gap-2 bg-white text-slate-950 font-bold px-5 py-2.5 rounded-xl hover:bg-slate-100 active:scale-95 transition-all duration-200 text-sm"
+            >
+              Go to Login
+            </button>
+          </div>
+        ) : storeData.length === 0 ? (
+          /* Empty State */
+          <div className="text-center py-20 backdrop-blur-md bg-white/[0.01] border border-white/5 rounded-3xl p-8">
+            <p className="text-white text-lg font-semibold">No blogs yet</p>
+            <p className="text-slate-400 text-sm mt-1">Start writing your first article to see it here.</p>
+            <button
+              onClick={() => navigate("/create-blog")}
+              className="mt-6 inline-flex items-center gap-2 bg-emerald-500 text-slate-950 font-bold px-6 py-2.5 rounded-xl hover:bg-emerald-400 active:scale-95 transition-all duration-200 text-sm"
+            >
+              Create Your First Blog
+            </button>
           </div>
         ) : (
           storeData.map((item) => (
@@ -64,12 +98,19 @@ const ViewBlogs = () => {
               <div className="absolute -inset-px bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
               <div className="relative z-10">
-                {/* Meta details / Subtitle */}
-                {item.subtitle && (
-                  <span className="text-xs font-bold text-teal-400/90 font-mono uppercase tracking-wider block mb-2">
-                    {item.subtitle}
+                {/* Meta details / Subtitle & Reading Time */}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  {item.subtitle ? (
+                    <span className="text-xs font-bold text-teal-400/90 font-mono uppercase tracking-wider">
+                      {item.subtitle}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="text-xs font-medium text-slate-400 bg-white/5 border border-white/10 px-2.5 py-0.5 rounded-full">
+                    {getReadingTime(item.content)} min read
                   </span>
-                )}
+                </div>
 
                 {/* Card Title */}
                 <h2 className="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300 group-hover:text-emerald-400 transition-colors duration-300">
