@@ -9,39 +9,33 @@ const Header = () => {
   return (
     <>
       {/* Header */}
-      <header className="fixed top-0 left-0 w-full h-16 bg-slate-950/80 backdrop-blur-md border-b border-white/5 flex items-center justify-between px-6 shadow-lg z-50">
+      <header className="fixed top-0 left-0 w-full h-16 bg-[#FAF8F5]/85 backdrop-blur-md border-b border-[#E7E5E4] flex items-center justify-between px-6 z-50">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setOpen((prev) => !prev)}
-            className="p-2 -ml-2 rounded-lg hover:bg-white/5 text-slate-300 hover:text-white transition-all duration-200"
+            className="p-2 -ml-2 rounded-lg hover:bg-[#1C1917]/5 text-[#57534E] hover:text-[#1C1917] transition-colors duration-200 cursor-pointer"
             aria-label="Open Navigation Menu"
           >
             <HiMenu size={22} />
           </button>
 
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform duration-200">
-              <span className="font-bold text-black text-base tracking-tighter">B</span>
-            </div>
-            <h1 className="font-bold text-lg tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent group-hover:to-white transition-all duration-200">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2F5E4E] group-hover:scale-110 transition-transform duration-200" />
+            <h1 className="font-serif font-semibold text-lg tracking-tight text-[#1C1917]">
               BlogWriter
             </h1>
           </Link>
         </div>
 
-        {/* Right-side quick action & AI status indicator */}
-        <div className="flex items-center gap-4">
+        {/* Right-side quick action */}
+        <div className="flex items-center">
           <Link
             to="/create-blog"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-400 text-xs font-semibold transition-all duration-200"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#2F5E4E] hover:bg-[#244A3D] text-[#FAF8F5] text-xs font-medium transition-colors duration-200 shadow-sm"
           >
             <HiPlus size={14} />
             <span>New Blog</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-semibold text-slate-400 tracking-wide uppercase hidden sm:inline-block">AI Online</span>
-          </div>
         </div>
       </header>
 
@@ -49,7 +43,7 @@ const Header = () => {
       <Sidebar open={open} setOpen={setOpen} />
 
       {/* Push page content below fixed header */}
-      <div className="h-16"></div>
+      <div className="h-16" />
     </>
   );
 };

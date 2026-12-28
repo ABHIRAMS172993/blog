@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { UserPlus, ArrowLeft } from "lucide-react";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -47,81 +48,75 @@ const Register = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-12 overflow-hidden">
-      {/* Dynamic Radial Ambient Lights */}
-      <div className="absolute top-1/4 left-1/4 w-[550px] h-[550px] bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] bg-cyan-500/5 rounded-full blur-[140px] pointer-events-none" />
+    <div className="relative min-h-screen bg-[#FAF8F5] text-[#1C1917] flex items-center justify-center px-4 py-12 overflow-hidden selection:bg-[#2F5E4E]/15">
+      {/* Subtle Warm Background Accents */}
+      <div className="pointer-events-none absolute -top-32 -left-32 w-[30rem] h-[30rem] rounded-full bg-[#2F5E4E]/10 blur-[110px]" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 w-[30rem] h-[30rem] rounded-full bg-[#D4A373]/18 blur-[120px]" />
 
-      {/* Main Glassmorphism Container */}
-      <div className="relative z-10 flex flex-col md:flex-row max-w-4xl w-full rounded-3xl backdrop-blur-md bg-white/[0.02] border border-white/5 shadow-2xl overflow-hidden">
-        {/* Left Side Branding / Welcome Panel */}
-        <div className="md:w-[380px] bg-gradient-to-br from-emerald-950/40 via-slate-900/60 to-cyan-950/40 p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/5">
+      {/* Main Card Container */}
+      <div className="relative z-10 flex flex-col md:flex-row max-w-4xl w-full rounded-3xl bg-white/85 backdrop-blur-md border border-[#E7E5E4] shadow-xl shadow-[#1C1917]/5 overflow-hidden">
+        {/* Left Side Branding Panel */}
+        <div className="md:w-[370px] bg-[#F3EFEA]/90 p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#E7E5E4]">
           <div>
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-8">
-              <svg
-                className="w-6 h-6 text-emerald-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
-                />
-              </svg>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#57534E] hover:text-[#1C1917] transition-colors mb-8"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to home</span>
+            </Link>
+
+            <div className="w-11 h-11 rounded-2xl bg-[#2F5E4E]/10 border border-[#2F5E4E]/20 flex items-center justify-center mb-7">
+              <UserPlus className="w-5 h-5 text-[#2F5E4E]" />
             </div>
 
-            <span className="text-xs font-bold text-teal-400/90 font-mono uppercase tracking-wider block mb-2">
+            <span className="text-xs font-semibold text-[#2F5E4E] uppercase tracking-[0.16em] block mb-2">
               Join Our Platform
             </span>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+            <h1 className="font-serif text-3xl md:text-4xl font-medium text-[#1C1917] tracking-tight leading-tight">
               Create an <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
-                Account
-              </span>
+              <span className="italic text-[#2F5E4E]">Account</span>
             </h1>
 
-            <p className="text-slate-400 mt-4 text-sm leading-relaxed">
-              Start sharing your thoughts, publish blogs, and connect with readers across the network.
+            <p className="text-[#57534E] mt-4 text-sm leading-relaxed">
+              Start sharing your thoughts, publish blogs, and connect with
+              readers across the network.
             </p>
           </div>
 
-          <div className="pt-8 border-t border-white/5 mt-8 md:mt-0">
-            <p className="text-xs text-slate-500 font-mono">
+          <div className="pt-8 border-t border-[#E7E5E4] mt-8 md:mt-0">
+            <p className="text-xs text-[#8C857B] font-medium">
               BlogWriter Publisher Network
             </p>
           </div>
         </div>
 
         {/* Right Side Form Panel */}
-        <div className="flex-1 p-8 sm:p-10 flex flex-col justify-center">
+        <div className="flex-1 p-8 sm:p-10 flex flex-col justify-center bg-white/70">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-white tracking-tight">
+            <h2 className="font-serif text-2xl font-semibold text-[#1C1917] tracking-tight">
               Sign Up
             </h2>
-            <p className="text-slate-400 text-sm mt-1">
+            <p className="text-[#57534E] text-sm mt-1">
               Please enter your details to register.
             </p>
           </div>
 
           {errorMsg && (
-            <div className="mb-5 p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs font-mono">
+            <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium">
               {errorMsg}
             </div>
           )}
 
-          {/* Form */}
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
-              <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 font-mono">
+              <label className="block text-xs font-semibold text-[#57534E] uppercase tracking-wider mb-1.5">
                 Username
               </label>
               <input
                 type="text"
                 placeholder="Choose a username"
-                className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 rounded-xl text-slate-100 placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all text-sm"
+                className="w-full px-4 py-3 bg-[#FAF8F5] border border-[#D6D3CD] rounded-xl text-[#1C1917] placeholder-[#A8A29E] outline-none focus:border-[#2F5E4E] focus:ring-2 focus:ring-[#2F5E4E]/15 transition-all text-sm"
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
@@ -130,13 +125,13 @@ const Register = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 font-mono">
+              <label className="block text-xs font-semibold text-[#57534E] uppercase tracking-wider mb-1.5">
                 Email Address
               </label>
               <input
                 type="email"
                 placeholder="you@example.com"
-                className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 rounded-xl text-slate-100 placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all text-sm"
+                className="w-full px-4 py-3 bg-[#FAF8F5] border border-[#D6D3CD] rounded-xl text-[#1C1917] placeholder-[#A8A29E] outline-none focus:border-[#2F5E4E] focus:ring-2 focus:ring-[#2F5E4E]/15 transition-all text-sm"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
@@ -145,13 +140,13 @@ const Register = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 font-mono">
+              <label className="block text-xs font-semibold text-[#57534E] uppercase tracking-wider mb-1.5">
                 Password
               </label>
               <input
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 rounded-xl text-slate-100 placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all text-sm"
+                className="w-full px-4 py-3 bg-[#FAF8F5] border border-[#D6D3CD] rounded-xl text-[#1C1917] placeholder-[#A8A29E] outline-none focus:border-[#2F5E4E] focus:ring-2 focus:ring-[#2F5E4E]/15 transition-all text-sm"
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
@@ -160,13 +155,13 @@ const Register = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 font-mono">
+              <label className="block text-xs font-semibold text-[#57534E] uppercase tracking-wider mb-1.5">
                 Confirm Password
               </label>
               <input
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 rounded-xl text-slate-100 placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all text-sm"
+                className="w-full px-4 py-3 bg-[#FAF8F5] border border-[#D6D3CD] rounded-xl text-[#1C1917] placeholder-[#A8A29E] outline-none focus:border-[#2F5E4E] focus:ring-2 focus:ring-[#2F5E4E]/15 transition-all text-sm"
                 name="confirm_password"
                 value={formData.confirm_password}
                 onChange={handleChange}
@@ -176,18 +171,18 @@ const Register = () => {
 
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-emerald-500/10 cursor-pointer text-sm mt-2"
+              className="w-full bg-[#2F5E4E] hover:bg-[#244A3D] text-[#FAF8F5] font-medium py-3.5 rounded-xl transition-all duration-200 shadow-sm cursor-pointer text-sm mt-2"
             >
               Create Account
             </button>
           </form>
 
           {/* Login Redirect */}
-          <p className="text-center text-slate-400 mt-6 text-sm">
+          <p className="text-center text-[#57534E] mt-6 text-sm">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="text-teal-400 hover:text-teal-300 font-semibold transition-colors duration-200"
+              className="text-[#2F5E4E] hover:text-[#244A3D] font-semibold transition-colors duration-200"
             >
               Log in
             </Link>

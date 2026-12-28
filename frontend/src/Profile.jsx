@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { User } from "lucide-react";
+import Header from "./Header";
 
 const Profile = () => {
   const [profileData, setProfileData] = useState(null);
@@ -19,7 +21,6 @@ const Profile = () => {
           }
         );
         setProfileData(res.data);
-        console.log(res.data)
       } catch (err) {
         console.error("Error fetching profile:", err);
       } finally {
@@ -32,33 +33,23 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
-        <div className="text-center py-20 backdrop-blur-md bg-white/[0.01] border border-white/5 rounded-3xl p-8 max-w-sm w-full">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-4 animate-pulse">
-            <svg
-              className="w-6 h-6 text-emerald-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              />
-            </svg>
+      <>
+        <Header />
+        <div className="min-h-[calc(100vh-4rem)] bg-[#FAF8F5] flex items-center justify-center px-4">
+          <div className="text-center py-16 bg-white/85 border border-[#E7E5E4] rounded-3xl p-8 max-w-sm w-full shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-[#2F5E4E]/10 flex items-center justify-center mx-auto mb-4 animate-pulse">
+              <User className="w-5 h-5 text-[#2F5E4E]" />
+            </div>
+            <p className="text-[#57534E] text-sm font-medium">
+              Loading author profile...
+            </p>
           </div>
-          <p className="text-slate-400 text-sm font-medium animate-pulse">
-            Loading author profile...
-          </p>
         </div>
-      </div>
+      </>
     );
   }
 
-  // Author Display Name & Initial Generation
-  const fullName = profileData.user?.first_name
+  const fullName = profileData?.user?.first_name
     ? `${profileData.user.first_name} ${profileData.user.last_name}`
     : profileData?.username || "Author Name";
 
@@ -72,117 +63,116 @@ const Profile = () => {
     : "BW";
 
   return (
-    <div className="relative min-h-screen bg-slate-950 text-slate-100 py-12 px-4 md:px-8 overflow-hidden">
-      {/* Dynamic Radial Ambient Lights matching BlogDetail */}
-      <div className="absolute top-1/4 left-1/4 w-[550px] h-[550px] bg-emerald-500/5 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] bg-cyan-500/5 rounded-full blur-[140px] pointer-events-none" />
+    <>
+      <Header />
+      <div className="relative min-h-screen bg-[#FAF8F5] text-[#1C1917] py-12 px-4 md:px-8 overflow-hidden">
+        {/* Subtle Warm Background Accents */}
+        <div className="pointer-events-none absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-[#2F5E4E]/8 blur-[110px]" />
+        <div className="pointer-events-none absolute bottom-10 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#D4A373]/15 blur-[120px]" />
 
-      {/* Main Profile Container */}
-      <div className="max-w-3xl mx-auto relative z-10 space-y-8">
-        
-        {/* Profile Card Header */}
-        <div className="backdrop-blur-md bg-white/[0.02] border border-white/5 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-            
-            {/* Avatar Badge */}
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-slate-950 font-extrabold text-2xl shadow-xl shrink-0">
-              {initials}
-            </div>
+        {/* Main Profile Container */}
+        <div className="max-w-3xl mx-auto relative z-10 space-y-6">
+          {/* Profile Card Header */}
+          <div className="bg-white/90 backdrop-blur-sm border border-[#E7E5E4] rounded-3xl p-8 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+              <div className="w-24 h-24 rounded-full bg-[#2F5E4E] flex items-center justify-center text-[#FAF8F5] font-serif font-semibold text-2xl shadow-sm shrink-0">
+                {initials}
+              </div>
 
-            {/* Profile Info */}
-            <div className="text-center sm:text-left space-y-2 flex-1">
-              <span className="text-xs font-bold text-teal-400/90 font-mono uppercase tracking-wider block">
-                Publisher Profile
-              </span>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-                {fullName}
-              </h1>
-              <p className="text-slate-400 text-sm font-mono">
-                {profileData.user?.email || "author@blogwriter.com"}
-              </p>
-              <div className="pt-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Verified Contributor
+              <div className="text-center sm:text-left space-y-2 flex-1">
+                <span className="text-xs font-semibold text-[#2F5E4E] uppercase tracking-[0.16em] block">
+                  Publisher Profile
                 </span>
+                <h1 className="font-serif text-3xl md:text-4xl font-semibold text-[#1C1917] tracking-tight">
+                  {fullName}
+                </h1>
+                <p className="text-[#57534E] text-sm">
+                  {profileData?.user?.email || "author@blogwriter.com"}
+                </p>
+                <div className="pt-2">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#2F5E4E]/10 text-[#2F5E4E] border border-[#2F5E4E]/20">
+                    Verified Contributor
+                  </span>
+                </div>
               </div>
             </div>
+          </div>
 
+          {/* User Stats Overview Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="bg-white/90 border border-[#E7E5E4] rounded-2xl p-6 text-center shadow-xs">
+              <p className="text-xs text-[#57534E] font-medium uppercase tracking-wider mb-1">
+                Articles Published
+              </p>
+              <p className="font-serif text-3xl font-semibold text-[#1C1917]">
+                {profileData?.count || 0}
+              </p>
+            </div>
+
+            <div className="bg-white/90 border border-[#E7E5E4] rounded-2xl p-6 text-center shadow-xs">
+              <p className="text-xs text-[#57534E] font-medium uppercase tracking-wider mb-1">
+                Account Status
+              </p>
+              <p className="text-lg font-semibold text-[#2F5E4E]">Active</p>
+            </div>
+
+            <div className="col-span-2 md:col-span-1 bg-white/90 border border-[#E7E5E4] rounded-2xl p-6 text-center shadow-xs">
+              <p className="text-xs text-[#57534E] font-medium uppercase tracking-wider mb-1">
+                Role
+              </p>
+              <p className="text-lg font-semibold text-[#1C1917]">
+                BlogWriter Author
+              </p>
+            </div>
+          </div>
+
+          {/* Account Details Panel */}
+          <div className="bg-white/90 border border-[#E7E5E4] rounded-3xl p-8 space-y-6 shadow-xs">
+            <h2 className="font-serif text-xl font-semibold text-[#1C1917] border-b border-[#E7E5E4] pb-4">
+              Account Information
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+              <div>
+                <p className="text-[#8C857B] text-xs font-medium uppercase tracking-wider mb-1">
+                  Username
+                </p>
+                <p className="text-[#1C1917] font-medium">
+                  @{profileData?.user?.username || "username"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[#8C857B] text-xs font-medium uppercase tracking-wider mb-1">
+                  Email Address
+                </p>
+                <p className="text-[#1C1917] font-medium">
+                  {profileData?.user?.email || "Not specified"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[#8C857B] text-xs font-medium uppercase tracking-wider mb-1">
+                  First Name
+                </p>
+                <p className="text-[#1C1917] font-medium">
+                  {profileData?.user?.first_name || "—"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-[#8C857B] text-xs font-medium uppercase tracking-wider mb-1">
+                  Last Name
+                </p>
+                <p className="text-[#1C1917] font-medium">
+                  {profileData?.user?.last_name || "—"}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* User Stats Overview Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          <div className="backdrop-blur-md bg-white/[0.02] border border-white/5 rounded-2xl p-6 text-center">
-            <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">
-              Articles Published
-            </p>
-            <p className="text-3xl font-extrabold text-white">
-              {profileData?.count || 0}
-            </p>
-          </div>
-
-          <div className="backdrop-blur-md bg-white/[0.02] border border-white/5 rounded-2xl p-6 text-center">
-            <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">
-              Account Status
-            </p>
-            <p className="text-lg font-bold text-emerald-400">Active</p>
-          </div>
-
-          <div className="col-span-2 md:col-span-1 backdrop-blur-md bg-white/[0.02] border border-white/5 rounded-2xl p-6 text-center">
-            <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">
-              Role
-            </p>
-            <p className="text-lg font-bold text-teal-300">BlogWriter Author</p>
-          </div>
-        </div>
-
-        {/* Account Details Panel */}
-        <div className="backdrop-blur-md bg-white/[0.02] border border-white/5 rounded-3xl p-8 space-y-6">
-          <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4">
-            Account Information
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-            <div>
-              <p className="text-slate-500 text-xs font-medium uppercase tracking-wider mb-1">
-                Username
-              </p>
-              <p className="text-slate-200 font-mono font-medium">
-                @{profileData.user?.username || "username"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-slate-500 text-xs font-medium uppercase tracking-wider mb-1">
-                Email Address
-              </p>
-              <p className="text-slate-200 font-mono font-medium">
-                {profileData.user?.email || "Not specified"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-slate-500 text-xs font-medium uppercase tracking-wider mb-1">
-                First Name
-              </p>
-              <p className="text-slate-200 font-medium">
-                {profileData.user?.first_name || "—"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-slate-500 text-xs font-medium uppercase tracking-wider mb-1">
-                Last Name
-              </p>
-              <p className="text-slate-200 font-medium">
-                {profileData.user?.last_name || "—"}
-              </p>
-            </div>
-          </div>
-        </div>
-
       </div>
-    </div>
+    </>
   );
 };
 
